@@ -30,6 +30,7 @@ class Link:
     rule: str = ""                 # M-01 ... M-06, DUP
     confidence: str = "auto"       # auto | review
     duplicate_of: Document | None = None
+    original: Document | None = None     # M-06: the GSTR-2B document an amendment replaces
     notes: list[str] = field(default_factory=list)
 
 
@@ -125,9 +126,13 @@ def match_documents(twob: list[Document], books: list[Document], s: Settings,
     by_orig = defaultdict(list)
     for b in primary:
         by_orig[(b.gstin, canon_doc(b.doc_no))].append(b)
+    orig_2b = defaultdict(list)
+    for g in base:
+        orig_2b[(g.gstin, canon_doc(g.doc_no), g.kind)].append(g)
     for a in amendments:
         hit = by_orig.get((a.gstin, canon_doc(a.original_doc or a.doc_no)), [])
-        links.append(Link(a, hit[0] if hit else None, rule="M-06", notes=[f"Amends {a.original_doc} dated "
+        prev = [g for g in orig_2b.get((a.gstin, canon_doc(a.original_doc or a.doc_no), a.kind), []) if g.period <= a.period]
+        links.append(Link(a, hit[0] if hit else None, rule="M-06", original=prev[-1] if prev else None, notes=[f"Amends {a.original_doc} dated "
                      f"{a.original_date:%d-%m-%Y}" if a.original_date else f"Amends {a.original_doc}"]))
     return links
 

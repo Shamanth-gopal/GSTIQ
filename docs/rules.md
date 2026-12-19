@@ -1,6 +1,6 @@
 # GSTIQ rulebook
 
-Rule version **2026.12-r1**. Every output row lists the rule IDs that produced it, so any decision can be traced back to this page.
+Rule version **2026.12-r2**. Every output row lists the rule IDs that produced it, so any decision can be traced back to this page.
 
 > Screening rules, not legal advice. Check them against the CGST Act, the rules and the notifications in force for the tax period before relying on them.
 
@@ -64,7 +64,7 @@ All rules run on every document, matched or not. When several apply, the most re
 | E-02 | GSTR-2B says ITC Availability = No (Sec 16(2)(ba)) | Not available; if the books took ITC, Books must reverse it | 4(D)(2) |
 | E-03 | Time limit (Sec 16(4)): 30 November after the end of the document's financial year, tested against the claim month's return due date | Time-barred, even when the portal says Yes | 4(D)(2) |
 | E-04 | Blocked credit (Sec 17(5)) — BC-rules below | Reported in 4(A) and reversed | 4(A)(5) and 4(B)(1) |
-| E-05 | Composition supplier (vendor master) | No ITC; Books reverse | — |
+| E-05 | Composition supplier (vendor master) | No ITC; Books reverse. Without a vendor master, a books-only supplier whose GSTIN appears in none of three or more uploaded GSTR-2B months is sent to a reviewer as a possible composition supplier (a signal, never a conclusion) | — |
 | E-06 | Place of supply: CGST+SGST of another state | Usually arrives as E-02 | 4(D)(2) |
 | E-07 | Value or rate mismatch | Claim the lower of GSTR-2B and books, by tax head; the rest is held | 4(A)(5) |
 | E-08 | Wrong tax head (IGST charged as CGST+SGST or the reverse) | Hold all until the supplier amends | — |
@@ -73,7 +73,7 @@ All rules run on every document, matched or not. When several apply, the most re
 | E-11 | Payment within 180 days (Rule 37) | Not tested without a payment ledger — stated in the Legend | — |
 | E-12 | Supplier tax payment (Rule 37A) | Not tested without supplier filing status | — |
 | E-13 | Credit and debit notes | Credit note reduces ITC at the higher of GSTR-2B and books; debit note claimed | 4(B)(2) / 4(A)(5) |
-| E-14 | Amendments | Difference only, in the month the amendment appears | — |
+| E-14 | Amendments | The ITC is re-decided on the amended values and only the difference is booked in the amendment month: extra ITC in 4(A)(5), a further reversal in 4(B)(2), or an excess credit-note reversal reclaimed in 4(A)(5) and 4(D)(1). The GSTR-2B total moves by amended − original, so it ties to the portal summary | 4(A)(5) / 4(B)(2) / 4(D)(1) |
 | E-15 | Timing across months; earlier-year documents reported late | ITC in the later month; earlier-year documents claimed only if not claimed before | 4(A)(5) |
 | E-16 | Imports (IMPG / IMPGSEZ) | IGST as per the bill of entry; books aligned to it | 4(A)(1) |
 | E-17 | Common credit (Rules 42 / 43) | Not tested without the turnover split | 4(B)(1) |

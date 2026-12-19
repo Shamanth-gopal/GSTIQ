@@ -69,8 +69,10 @@ class Result:
 
 
 class _Ctx:
-    def __init__(self, s: Settings, vendors: dict, ledgers: dict, decisions: dict):
+    def __init__(self, s: Settings, vendors: dict, ledgers: dict, decisions: dict,
+                 gstins_in_2b: set | None = None, months: int = 0):
         self.s, self.vendors, self.ledgers, self.decisions = s, vendors, ledgers, decisions
+        self.gstins_in_2b, self.months = gstins_in_2b or set(), months
 
 
 def _compare(g: Document, b: Document, link: Link, s: Settings) -> tuple[str, list[str]]:
@@ -296,6 +298,11 @@ def _decide_books_only(b: Document, link: Link, ctx: _Ctx) -> dict:
     r = _finish(row, "BOOKS_ONLY", "", "HELD_NOT_IN_2B", held=b.tax, rules=["E-01"] + (screen.rules if screen.needs_review else []),
                 evidence=ev + ([f"17(5) screening: {screen.status.replace('_', ' ').lower()}"] if screen.needs_review else []),
                 owner_key="HELD_NOT_IN_2B")
+    if b.gstin and b.gstin not in ctx.gstins_in_2b and ctx.months >= 3 and not vendor:
+        r["Evidence"] = "; ".join(x for x in [r["Evidence"], f"E-05 signal: supplier GSTIN appears in none of the {ctx.months} "
+                                  "uploaded GSTR-2B months — possible composition supplier or non-filer; check its registration type"] if x)
+        r["Rule IDs"] += ", E-05"
+        r["Owner"], r["Action"] = "Reviewer", "Check the supplier's registration type (composition?) before chasing it for GSTR-1"
     if screen.needs_review:
         r["_blocked_screen"] = screen
         r["_review_key"] = f"BLK|{cid}"
@@ -303,18 +310,52 @@ def _decide_books_only(b: Document, link: Link, ctx: _Ctx) -> dict:
 
 
 def _decide_amendment(link: Link, ctx: _Ctx) -> dict:
-    a, b = link.twob, link.book
+    """An amendment replaces the original GSTR-2B values. Only the change matters (E-14):
+    - the GSTR-2B total moves by (amended − original);
+    - the ITC already decided on the original is re-decided on the amended values, and only the
+      difference is claimed, reversed or reclaimed in the amendment month."""
+    a, b, orig = link.twob, link.book, link.original
     cid = case_id(a)
     row = _row(a.period, a, b, cid)
+    note = link.notes[0] if link.notes else ""
+    diff_2b = (a.tax - orig.tax) if orig else a.tax
+    row["_amend_diff"] = diff_2b.scale(a.sign)
     if b is None:
         return _finish(row, "TWOB_ONLY", "M-06", "HELD_NOT_BOOKED", held=a.tax, rules=["M-06", "E-14"],
                        evidence=link.notes + ["Original document not found in books"], owner_key="HELD_NOT_BOOKED")
     ok = abs(a.taxable - b.taxable) <= ctx.s.tolerance_taxable and a.tax.max_head_diff(b.tax) <= ctx.s.tolerance_tax
-    note = link.notes[0] if link.notes else ""
-    return _finish(row, "AMENDMENT_RESOLVED" if ok else "AMENDMENT_MISMATCH", "M-06", "NO_IMPACT", rules=["M-06", "E-14"],
-                   evidence=[note, "Amended values agree with books" if ok else "Amended values still differ from books",
-                             "Earlier month already limited to the books value; no further ITC"],
-                   owner_key=None if ok else "AMENDMENT_MISMATCH", note=note)
+    match = "AMENDMENT_RESOLVED" if ok else "AMENDMENT_MISMATCH"
+    ev = [note, f"GSTR-2B tax changes by ₹{diff_2b.total * a.sign:+,.2f} against the original",
+          "Amended values agree with books" if ok else "Amended values still differ from books"]
+    owner = None if ok else "AMENDMENT_MISMATCH"
+    if orig is None:
+        return _finish(row, match, "M-06", "NO_IMPACT", rules=["M-06", "E-14"], evidence=ev + ["Original not in the uploaded months"],
+                       owner_key=owner, note=note)
+    heads = ("igst", "cgst", "sgst", "cess")
+    if a.kind == "CN":
+        # the original month reversed the higher of GSTR-2B and books; recompute on the amended values
+        was = Tax(*(max(getattr(orig.tax, h), getattr(b.tax, h)) for h in heads))
+        now = Tax(*(max(getattr(a.tax, h), getattr(b.tax, h)) for h in heads))
+        delta = was - now                       # > 0: earlier month reversed too much
+        if delta.total > 0.004:
+            return _finish(row, match, "M-06", "RECLAIM", claim=delta, table="4(A)(5) and 4(D)(1)", rules=["M-06", "E-14", "E-13"],
+                           evidence=ev + [f"Earlier month reversed ₹{was.total:,.2f}; correct reversal is ₹{now.total:,.2f}: reclaim ₹{delta.total:,.2f}"],
+                           owner_key=owner, note=note)
+        if delta.total < -0.004:
+            return _finish(row, match, "M-06", "CREDIT_NOTE", reverse=delta.scale(-1), table="4(B)(2)", rules=["M-06", "E-14", "E-13"],
+                           evidence=ev + [f"Amended credit note is larger: reverse a further ₹{-delta.total:,.2f}"], owner_key=owner, note=note)
+    else:
+        was, now = orig.tax.minimum(b.tax), a.tax.minimum(b.tax)
+        delta = now - was
+        if delta.total > 0.004:
+            return _finish(row, match, "M-06", "ELIGIBLE", claim=delta, table="4(A)(5)", rules=["M-06", "E-14"],
+                           evidence=ev + [f"Amendment raises the claimable ITC by ₹{delta.total:,.2f}"], owner_key=owner, note=note)
+        if delta.total < -0.004:
+            return _finish(row, match, "M-06", "CREDIT_NOTE", reverse=delta.scale(-1), table="4(B)(2)", rules=["M-06", "E-14"],
+                           evidence=ev + [f"Amendment lowers the ITC already claimed: reverse ₹{-delta.total:,.2f}"], owner_key=owner, note=note)
+    return _finish(row, match, "M-06", "NO_IMPACT", rules=["M-06", "E-14"],
+                   evidence=ev + ["Earlier month already limited to the lower of GSTR-2B and books; no further ITC"],
+                   owner_key=owner, note=note)
 
 
 def _postprocess(df: pd.DataFrame) -> pd.DataFrame:
@@ -379,7 +420,7 @@ def run(gstr2b_path, pr_path, org: Organisation | None = None, *, vendor_master=
     books, rep_pr = read_purchase_register(pr_path, pr_name)
     vendors = read_vendor_master(vendor_master if vendor_master is not None else org.path(org.vendor_master))
     ledgers = read_ledger_master(ledger_master if ledger_master is not None else org.path(org.ledger_master))
-    ctx = _Ctx(s, vendors, ledgers, decisions)
+    ctx = _Ctx(s, vendors, ledgers, decisions, {d.gstin for d in twob if d.gstin}, len({d.period for d in twob}))
 
     rows: list[dict] = []
     for link in match_documents(twob, books, s, decisions):

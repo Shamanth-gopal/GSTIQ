@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — tie-out and amendment fixes (rules 2026.12-r2)
+Found by verifying a user run on the FY 2025-26 data:
+- "ITC as per GSTR-2B" left out amendment differences, so it did not tie to the portal summary (₹150 off for FY 2025-26). Amendment rows now carry their difference against the original, and a test checks every month against the portal's ITC Available and ITC not available tabs.
+- A CDNRA that reduced a credit note did not reclaim the excess reversed in the earlier month. Amendments now re-decide the ITC on the amended values and book only the difference (reclaim in 4(A)(5) and 4(D)(1), extra ITC, or a further reversal).
+- New E-05 signal: with no vendor master, a books-only supplier absent from every uploaded GSTR-2B month goes to a reviewer as a possible composition supplier instead of being chased for GSTR-1.
+
 ## 0.4.0 — modular engine and demo
 Rebuilt as a package (`gstiq/`) with a Streamlit demo, CLI, rulebook and 70+ tests. Scores 100% on both synthetic answer keys (291 planted findings).
 

@@ -72,6 +72,7 @@ def build_tables(df: pd.DataFrame, periods: list[str]):
         m = df[df["_period"] == p]
         two_b = sum(r["_g"].tax.total * r["_sign"] for _, r in m.iterrows()
                     if r["_g"] is not None and not isinstance(r["_g"], float) and r["_g"].period == p and not r["_g"].is_amendment)
+        two_b += sum(_t(x).total for x in m.get("_amend_diff", pd.Series(dtype=object)) if isinstance(x, Tax))
         books = sum(r["_b"].tax.total * r["_sign"] for _, r in m.iterrows()
                     if r["_b"] is not None and not isinstance(r["_b"], float) and r["_b"].period == p)
         claim = sum(_t(x).total for x in m["_claim"])

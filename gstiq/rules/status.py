@@ -46,6 +46,7 @@ ITC = {
     "NO_ITC_NO_INVOICE": "No ITC — no tax invoice (provision)",
     "NO_ITC_DUPLICATE": "No ITC — duplicate voucher",
     "NO_IMPACT": "No further ITC impact (amendment)",
+    "RECLAIM": "Reclaim — excess credit-note reversal (4(D)(1))",
 }
 
 # Outcome codes used to score against answer keys: the single most important finding per row.

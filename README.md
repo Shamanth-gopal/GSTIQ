@@ -4,7 +4,7 @@
 
 **Reconciles the GST portal's GSTR-2B with the purchase register, then screens every document for ITC: availability, Section 17(5) blocked credit, reverse charge, composition and the Section 16(4) time limit.**
 
-![tests](https://img.shields.io/badge/tests-73%20passing-2E7D32) ![accuracy](https://img.shields.io/badge/answer%20keys-291%2F291-2E7D32) ![python](https://img.shields.io/badge/python-3.10%2B-1F3864) ![streamlit](https://img.shields.io/badge/demo-Streamlit-1F3864) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![tests](https://img.shields.io/badge/tests-78%20passing-2E7D32) ![accuracy](https://img.shields.io/badge/answer%20keys-291%2F291-2E7D32) ![python](https://img.shields.io/badge/python-3.10%2B-1F3864) ![streamlit](https://img.shields.io/badge/demo-Streamlit-1F3864) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 [Live demo](#run-the-demo) · [Rulebook](docs/rules.md) · [Architecture](docs/architecture.md) · [Test data](docs/test-data.md) · [Requirements](docs/product-requirements.md)
 
@@ -88,6 +88,7 @@ flowchart LR
     E --> O[Six-sheet workbook<br/>+ Streamlit app]
 ```
 
+- **Ties to the portal:** each month's GSTR-2B total equals the portal's own ITC Available and ITC not available summaries, amendments included — checked by a test.
 - **[Rulebook](docs/rules.md):** every match stage, ITC rule, blocked-credit rule and RCM rule, with the GSTR-3B table it feeds.
 - **[Architecture](docs/architecture.md):** modules, design choices and how to extend it.
 - **[Product requirements](docs/product-requirements.md):** the specification this build follows.
@@ -106,7 +107,7 @@ gstiq/                 engine (no UI dependency)
 app/streamlit_app.py   interactive demo
 data/samples/          two synthetic organisations with answer keys
 tools/synthetic_data/  generator for the test sets
-tests/                 73 tests
+tests/                 78 tests
 docs/                  rulebook, architecture, test data, requirements
 ```
 
