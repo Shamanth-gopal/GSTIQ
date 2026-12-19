@@ -1,0 +1,27 @@
+[project]
+name = "gstiq"
+version = "0.4.0"
+description = "GSTIQ — Intelligent GST Reconciliation: GSTR-2B vs purchase register, with ITC, Section 17(5) and RCM screening"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Shamanth Gopal" }]
+dependencies = ["pandas>=2.1", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.40", "altair>=5"]
+dev = ["pytest>=8", "streamlit>=1.40", "altair>=5"]
+
+[project.scripts]
+gstiq = "gstiq.__main__:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["gstiq", "gstiq.readers", "gstiq.rules"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

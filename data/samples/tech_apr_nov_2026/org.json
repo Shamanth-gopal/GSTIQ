@@ -1,0 +1,8 @@
+{
+  "org_id": "dummytech",
+  "name": "Dummy Tech Solutions Private Limited (synthetic)",
+  "gstin": "29AAKCD5678F1Z5",
+  "vendor_master": "vendor_master.csv",
+  "ledger_master": "ledger_master.csv",
+  "settings": {"tolerance_taxable": 1.0, "tolerance_tax": 1.0}
+}

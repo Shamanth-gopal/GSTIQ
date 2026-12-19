@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.env
+*.egg-info/
+build/
+dist/
+# never commit real returns or registers — synthetic samples only
+/data/real/
+/data/private/
+*.real.xlsx
+gstiq_reconciliation*.xlsx
+GSTIQ_*.xlsx
+.gstiq_store/
+.DS_Store

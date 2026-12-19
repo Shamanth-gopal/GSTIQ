@@ -1,0 +1,8 @@
+{
+  "org_id": "dummy-retail",
+  "name": "Dummy Retail Private Limited (synthetic)",
+  "gstin": "29AABCD1234E1Z4",
+  "vendor_master": "vendor_master.csv",
+  "ledger_master": null,
+  "settings": {"tolerance_taxable": 1.0, "tolerance_tax": 1.0}
+}
