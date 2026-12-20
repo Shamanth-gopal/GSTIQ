@@ -18,7 +18,7 @@ A document can be *Matched* and still *Blocked u/s 17(5)*.
 | Input | Read how | Notes |
 |---|---|---|
 | GSTR-2B (portal Excel) | Tabs found by name: `B2B`, `B2BA`, `B2B-CDNR`, `B2B-CDNRA`, `ECO`, `ECOA`, `ISD`, `ISDA`, `IMPG`, `IMPGSEZ`, each optionally prefixed with the month (`Apr-26 B2B`). Columns are read from the two-row portal headers by name. | Rate lines of one invoice are merged into one document. "No records" tabs are noted, not counted as errors. |
-| Purchase register | Header row found by name; columns mapped from known aliases (`Supplier Invoice No`, `Bill No`, …). | Totals, subtotals and blank rows are excluded and listed. A Debit Note voucher with negative values is a supplier credit note. The month comes from the **voucher date**. Rows without a GSTIN (imports, unregistered suppliers) are kept. |
+| Purchase register | The [common template](purchase-register-template.md) shared with TDSIQ, or any register: header row found by name; columns mapped from known aliases (`Supplier Invoice No`, `Bill No`, …). | Totals, subtotals and blank rows are excluded and listed. A Debit Note voucher with negative values is a supplier credit note. The month comes from the **voucher date**. Rows without a GSTIN (imports, unregistered suppliers) are kept. |
 | Vendor master (optional) | CSV / XLSX / JSON | GSTIN, composition flag, same-line-of-business flag. |
 | Ledger master (optional) | CSV / XLSX / JSON | Ledger, category, ITC policy (`eligible` / `blocked`), 17(5) clause, exception evidence. |
 

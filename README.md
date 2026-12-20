@@ -4,9 +4,9 @@
 
 **Reconciles the GST portal's GSTR-2B with the purchase register, then screens every document for ITC: availability, Section 17(5) blocked credit, reverse charge, composition and the Section 16(4) time limit.**
 
-![tests](https://img.shields.io/badge/tests-78%20passing-2E7D32) ![accuracy](https://img.shields.io/badge/answer%20keys-291%2F291-2E7D32) ![python](https://img.shields.io/badge/python-3.10%2B-1F3864) ![streamlit](https://img.shields.io/badge/demo-Streamlit-1F3864) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![tests](https://img.shields.io/badge/tests-80%20passing-2E7D32) ![accuracy](https://img.shields.io/badge/answer%20keys-291%2F291-2E7D32) ![python](https://img.shields.io/badge/python-3.10%2B-1F3864) ![streamlit](https://img.shields.io/badge/demo-Streamlit-1F3864) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
-[Live demo](#run-the-demo) · [Rulebook](docs/rules.md) · [Architecture](docs/architecture.md) · [Test data](docs/test-data.md) · [Requirements](docs/product-requirements.md)
+[Live demo](#run-the-demo) · [Rulebook](docs/rules.md) · [Architecture](docs/architecture.md) · [Test data](docs/test-data.md) · [Requirements](docs/product-requirements.md) · [Register template](docs/purchase-register-template.md)
 
 </div>
 
@@ -50,6 +50,10 @@ The test suite also pins down every defect found while reviewing earlier prototy
 | **Reverse charge: base and liability separate** | **Reviewer decisions with an audit trail** |
 | ![rcm](docs/screenshots/rcm.png) | ![review](docs/screenshots/review_queue.png) |
 
+## Purchase register template
+
+GSTIQ and [TDSIQ](https://github.com/Shamanth-gopal/TDSIQ) share **one purchase register layout**, so the same export from your books can be reconciled by either tool. Download it from the demo's sidebar or use [`templates/purchase_register_template.xlsx`](templates/purchase_register_template.xlsx). It has an Instructions sheet, an empty Purchase Register sheet with dropdowns, and a worked Example. The column-by-column guide is in [docs/purchase-register-template.md](docs/purchase-register-template.md).
+
 ## Run the demo
 
 ```bash
@@ -59,7 +63,7 @@ pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
 
-Pick one of the two synthetic organisations, or upload your own GSTR-2B and purchase register. To host it for free, deploy the repository on [Streamlit Community Cloud](https://streamlit.io/cloud) with `app/streamlit_app.py` as the entry point.
+Pick one of the two synthetic organisations, or upload your own GSTR-2B and purchase register (in the template layout). To host it for free, deploy the repository on [Streamlit Community Cloud](https://streamlit.io/cloud) with `app/streamlit_app.py` as the entry point.
 
 ### Command line
 
@@ -106,8 +110,9 @@ gstiq/                 engine (no UI dependency)
   evaluation.py        scoring against answer keys
 app/streamlit_app.py   interactive demo
 data/samples/          two synthetic organisations with answer keys
+templates/             common purchase register template (shared with TDSIQ)
 tools/synthetic_data/  generator for the test sets
-tests/                 78 tests
+tests/                 80 tests
 docs/                  rulebook, architecture, test data, requirements
 ```
 

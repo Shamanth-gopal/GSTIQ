@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2 — common purchase register template
+- New `templates/purchase_register_template.xlsx`, shared with TDSIQ: one layout carrying the GST and TDS fields, with Instructions and a worked Example (contract, professional fees, rent, a two-rate interstate invoice and a supplier credit note). Downloadable from the app's sidebar; guide in `docs/purchase-register-template.md`.
+- 2 new tests check the template's headers and that its example reads cleanly (80 in all).
+
 ## 0.4.1 — tie-out and amendment fixes (rules 2026.12-r2)
 Found by verifying a user run on the FY 2025-26 data:
 - "ITC as per GSTR-2B" left out amendment differences, so it did not tie to the portal summary (₹150 off for FY 2025-26). Amendment rows now carry their difference against the original, and a test checks every month against the portal's ITC Available and ITC not available tabs.

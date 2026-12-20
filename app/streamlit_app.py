@@ -54,6 +54,11 @@ samples = {Organisation.load(p).name: p for p in sorted(SAMPLES.glob("*/org.json
 with st.sidebar:
     st.markdown("## GSTIQ")
     st.caption("Intelligent GST Reconciliation · GSTR-2B vs purchase register")
+    _tpl = ROOT / "templates" / "purchase_register_template.xlsx"
+    if _tpl.exists():
+        st.download_button("Purchase register template (.xlsx)", _tpl.read_bytes(), file_name="purchase_register_template.xlsx",
+                           mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch",
+                           help="One layout for GSTIQ and TDSIQ: fill it from your books, then upload it here.")
     choice = st.radio("Organisation", list(samples) + ["Your own files (upload)"], index=1 if len(samples) > 1 else 0)
     uploaded = choice.endswith("(upload)")
     if not uploaded:
@@ -67,7 +72,7 @@ with st.sidebar:
         if gstin and not gstin_valid(gstin):
             st.warning("That GSTIN fails the format or check-digit test.")
         g_up = st.file_uploader("GSTR-2B (portal Excel)", type=["xlsx"])
-        p_up = st.file_uploader("Purchase register", type=["xlsx"])
+        p_up = st.file_uploader("Purchase register (template layout)", type=["xlsx"])
         vm_up = st.file_uploader("Vendor master (optional)", type=["csv", "xlsx", "json"])
         lm_up = st.file_uploader("Ledger master (optional)", type=["csv", "xlsx", "json"])
         org = Organisation(org_id="upload-" + (gstin or name).lower().replace(" ", "-"), name=name, gstin=gstin)
