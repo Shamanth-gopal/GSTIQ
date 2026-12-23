@@ -22,6 +22,9 @@ from gstiq.report import detail_view, write_workbook  # noqa: E402
 
 SAMPLES = ROOT / "data" / "samples"
 st.set_page_config(page_title="GSTIQ — Intelligent GST Reconciliation", page_icon="📊", layout="wide")
+st.markdown("<style>[data-testid='stMetricValue']{font-size:1.6rem;}"
+            "[data-testid='stMetricLabel'] p{white-space:normal;}"
+            "[data-testid='stMetricDelta']{font-size:0.8rem;}</style>", unsafe_allow_html=True)
 st.markdown("""<style>
 div[data-testid="stMetricValue"] {font-size: 1.45rem;}
 .small {color:#5b6573;font-size:0.86rem}
@@ -130,13 +133,14 @@ for rep in res.ingest:
         st.error(issue)
 
 tot = res.summary.iloc[-1]
-c = st.columns(6)
+c = st.columns(3)
 c[0].metric("Documents", f"{int(tot['Documents'])}")
 c[1].metric("ITC as per GSTR-2B", inr(tot["ITC as per GSTR-2B"]))
 c[2].metric("ITC screened (net)", inr(tot["ITC screened (net)"]))
-c[3].metric("Blocked u/s 17(5)", inr(tot["Blocked u/s 17(5)"]))
-c[4].metric("Held / deferred", inr(tot["Held / deferred"]))
-c[5].metric("Open actions", f"{int(tot['Open actions'])}")
+c = st.columns(3)
+c[0].metric("Blocked u/s 17(5)", inr(tot["Blocked u/s 17(5)"]))
+c[1].metric("Held / deferred", inr(tot["Held / deferred"]))
+c[2].metric("Open actions", f"{int(tot['Open actions'])}")
 
 key_path = (ws.get("inputs") or inputs).get("key")
 if key_path and Path(key_path).exists():
