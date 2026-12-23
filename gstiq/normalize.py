@@ -61,7 +61,11 @@ def to_date(v) -> date | None:
         return v.date()
     if isinstance(v, date):
         return v
-    x = pd.to_datetime(str(v).strip(), dayfirst=True, errors="coerce")
+    s = str(v).strip()
+    # ISO dates (2026-04-05, 2026/04/05, with or without a time) are year-first; everything else is
+    # read day-first (Indian convention: 05-04-2026 is 5 April).
+    yearfirst = bool(re.match(r"^\d{4}[-/.]\d{1,2}[-/.]\d{1,2}", s))
+    x = pd.to_datetime(s, dayfirst=not yearfirst, yearfirst=yearfirst, errors="coerce")
     return None if pd.isna(x) else x.date()
 
 

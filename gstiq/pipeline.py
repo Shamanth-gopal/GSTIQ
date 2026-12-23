@@ -411,6 +411,10 @@ def _run_id(p1, p2, org: Organisation, decisions: dict) -> str:
     return h.hexdigest()[:10].upper()
 
 
+class InputError(ValueError):
+    """An input file could not be read, so a reconciliation would be meaningless."""
+
+
 def run(gstr2b_path, pr_path, org: Organisation | None = None, *, vendor_master=None, ledger_master=None,
         decisions: dict | None = None, gstr2b_name: str | None = None, pr_name: str | None = None) -> Result:
     org = org or Organisation(org_id="adhoc", name="Ad-hoc run", gstin="")
@@ -418,6 +422,11 @@ def run(gstr2b_path, pr_path, org: Organisation | None = None, *, vendor_master=
     decisions = decisions or {}
     twob, rep_2b = read_gstr2b(gstr2b_path, gstr2b_name)
     books, rep_pr = read_purchase_register(pr_path, pr_name)
+    if not books and rep_pr.issues:
+        raise InputError(f"The purchase register could not be read ({rep_pr.file}): " + "; ".join(rep_pr.issues)
+                         + ". Check the header names against the purchase register template.")
+    if not twob and rep_2b.issues:
+        raise InputError(f"The GSTR-2B file could not be read ({rep_2b.file}): " + "; ".join(rep_2b.issues))
     vendors = read_vendor_master(vendor_master if vendor_master is not None else org.path(org.vendor_master))
     ledgers = read_ledger_master(ledger_master if ledger_master is not None else org.path(org.ledger_master))
     ctx = _Ctx(s, vendors, ledgers, decisions, {d.gstin for d in twob if d.gstin}, len({d.period for d in twob}))

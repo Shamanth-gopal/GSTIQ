@@ -17,10 +17,10 @@ from ..normalize import period_of, raw_doc, to_date, to_num
 from .report import IngestReport
 
 HEADERS = {
-    "voucher_date": ["voucher date", "vch date", "posting date"],
+    "voucher_date": ["voucher date", "vch date", "posting date", "date"],
     "voucher_type": ["voucher type", "vch type"],
     "voucher_no": ["voucher no", "voucher number", "vch no"],
-    "party": ["party name", "supplier name", "supplier", "vendor name", "party"],
+    "party": ["party name", "supplier name", "supplier", "vendor name", "party", "particulars"],
     "gstin": ["party gstin", "supplier gstin", "gstin/uin", "gstin"],
     "doc_no": ["supplier invoice no", "supplier invoice number", "invoice no", "bill no", "document no"],
     "doc_date": ["supplier invoice date", "invoice date", "bill date", "document date"],
@@ -42,7 +42,8 @@ MANDATORY = ["voucher_date", "voucher_no", "party", "doc_no", "taxable"]
 
 
 def _norm(v) -> str:
-    return re.sub(r"\s+", " ", str(v or "").strip().lower())
+    """Lower case, single spaces, full stops dropped ('Voucher No.' = 'voucher no')."""
+    return re.sub(r"\s+", " ", str(v or "").replace(".", " ").strip().lower()).strip()
 
 
 def _map_header(cells) -> dict[str, int]:

@@ -112,7 +112,7 @@ app/streamlit_app.py   interactive demo
 data/samples/          two synthetic organisations with answer keys
 templates/             common purchase register template (shared with TDSIQ)
 tools/synthetic_data/  generator for the test sets
-tests/                 80 tests
+tests/                 90 tests, incl. random stress datasets
 docs/                  rulebook, architecture, test data, requirements
 ```
 

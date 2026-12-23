@@ -17,7 +17,7 @@ from gstiq import RULE_VERSION, __version__  # noqa: E402
 from gstiq.config import Organisation, Settings  # noqa: E402
 from gstiq.evaluation import score  # noqa: E402
 from gstiq.normalize import gstin_valid  # noqa: E402
-from gstiq.pipeline import run  # noqa: E402
+from gstiq.pipeline import InputError, run  # noqa: E402
 from gstiq.report import detail_view, write_workbook  # noqa: E402
 
 SAMPLES = ROOT / "data" / "samples"
@@ -108,7 +108,12 @@ def do_run():
 
 if go or (ws["result"] is None and not uploaded):
     with st.spinner("Reading, matching and screening…"):
-        do_run()
+        try:
+            do_run()
+        except InputError as e:
+            ws["result"] = None
+            st.error(str(e))
+            st.stop()
 
 res = ws["result"]
 st.title("GSTIQ — Intelligent GST Reconciliation")

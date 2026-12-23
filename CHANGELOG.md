@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 — stress review fixes
+- **ISO dates:** text dates written year-first (`2026-04-05`, common in CSV and ERP exports) were read day-first, so invoices with a day of 12 or less landed in the wrong month and showed as cross-period or date mismatches. ISO dates are now read year-first; `05-04-2026` is still 5 April.
+- **Tally headers:** header names ignore full stops (`Voucher No.`, `Supplier Invoice No.`), and Tally's default `Date` and `Particulars` columns are read as voucher date and party.
+- **Unreadable register:** when the purchase register (or GSTR-2B) cannot be read at all, the run now stops with a clear message instead of reporting every document as "In GSTR-2B only". The app shows the message and no results.
+- New random stress datasets (`tests/stress_generator.py`): organisations with about 100 GSTR-2B documents over six months and 21 planted case types, a messy Tally-style register and a 600-invoice volume run. Every document's outcome is known by construction and must match month by month; ITC amounts are checked too. 10 new tests (90 in all).
+
 ## 0.4.2 — common purchase register template
 - New `templates/purchase_register_template.xlsx`, shared with TDSIQ: one layout carrying the GST and TDS fields, with Instructions and a worked Example (contract, professional fees, rent, a two-rate interstate invoice and a supplier credit note). Downloadable from the app's sidebar; guide in `docs/purchase-register-template.md`.
 - 2 new tests check the template's headers and that its example reads cleanly (80 in all).
